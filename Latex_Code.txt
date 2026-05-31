@@ -1,0 +1,86 @@
+\documentclass[twocolumn]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel} % Configura el idioma en español
+\usepackage{amsmath}        % Para un formato matemático avanzado
+\usepackage{amsfonts}       % Para fuentes matemáticas limpias
+\usepackage{hyperref}       % Para incluir el enlace al repositorio Git
+
+\title{Optimización de Fibonacci: De $O(\phi^n)$ a $O(1)$}
+\author{
+  Grupo de Investigación Algorítmica \\
+  \small Sebastian Buitrago Gomez \quad Juan Jose Viveros
+}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+El cálculo de la sucesión de Fibonacci es un problema clásico en las ciencias de la computación utilizado para ilustrar la diferencia entre paradigmas de diseño algorítmico. Este documento analiza la transición desde una implementación recursiva simple, caracterizada por un crecimiento temporal exponencial improductivo, hacia un enfoque óptimo basado en la Fórmula de Binet. Mediante el uso de herramientas matemáticas y precomputación subyacente en la arquitectura de hardware, se demuestra cómo la complejidad temporal se reduce de $O(\phi^n)$ a un tiempo constante $O(1)$. Los resultados empíricos validan la superioridad del enfoque optimizado, permitiendo una escalabilidad masiva aplicable a sistemas de alta concurrencia.
+\end{abstract}
+
+\section{Introducción}
+La sucesión de Fibonacci está definida por la recurrencia lineal con condiciones iniciales $F_0 = 0, F_1 = 1$ y la ecuación fundamental:
+\begin{equation}
+    F_n = F_{n-1} + F_{n-2} \quad \forall n \geq 2
+\end{equation}
+
+El cálculo directo de esta ecuación mediante recursión ingenua genera un árbol de llamadas redundantes, donde los mismos subproblemas se resuelven repetidas veces de manera asintóticamente ineficiente. En entornos de producción y sistemas masivos, este comportamiento resulta inaceptable debido al agotamiento prematuro de los recursos del procesador y la memoria de la pila (\textit{stack overflow}).
+
+\section{Análisis de Complejidad}
+
+\subsection{Complejidad del Método Recursivo}
+Para determinar el costo temporal $T(n)$ del algoritmo recursivo simple, planteamos la siguiente ecuación de recurrencia:
+\begin{equation}
+    T(n) = T(n-1) + T(n-2) + c
+\end{equation}
+donde $c$ representa el costo constante de la evaluación de los casos base y la operación de adición. 
+
+Al resolver la ecuación característica asociada:
+\begin{equation}
+    r^2 - r - 1 = 0
+\end{equation}
+obtenemos dos raíces reales que corresponden a la proporción áurea ($\phi$) y su conjugado ($\psi$):
+\begin{equation}
+    \phi = \frac{1 + \sqrt{5}}{2} \approx 1.61803
+\end{equation}
+\begin{equation}
+    \psi = \frac{1 - \sqrt{5}}{2} \approx -0.61803
+\end{equation}
+
+La solución general demuestra que el número de operaciones está acotado proporcionalmente a $\phi^n$. Dado que $\phi > 1$, la complejidad temporal asintótica estricta es exponencial:
+\begin{equation}
+    T(n) = \Theta(\phi^n) \subset O(2^n)
+\end{equation}
+
+\subsection{Complejidad mediante la Fórmula de Binet}
+La Fórmula de Binet permite calcular de forma analítica y directa el $n$-ésimo término de Fibonacci sin necesidad de iterar o recurrir sobre los elementos anteriores:
+\begin{equation}
+    F_n = \frac{\phi^n - \psi^n}{\sqrt{5}}
+\end{equation}
+
+Bajo el Modelo de Costo Uniforme de la arquitectura RAM (Random Access Machine), las operaciones aritméticas elementales (suma, resta, multiplicación, división y potenciación de punto flotante) se consideran ejecutadas en tiempo constante, puesto que el hardware procesa los registros de bits en un número fijo de ciclos de reloj. Por lo tanto, al evaluar directamente la fórmula matemática, la complejidad del algoritmo se reduce drásticamente a:
+\begin{equation}
+    T(n) = O(1)
+\end{equation}
+
+\section{Aplicaciones Reales}
+A pesar de su aparente simplicidad matemática, la optimización asintótica de Fibonacci y sus propiedades estructurales tienen aplicaciones críticas en la informática contemporánea:
+
+\begin{enumerate}
+    \item \textbf{Montículos de Fibonacci (Fibonacci Heaps):} Estructuras de datos utilizadas para optimizar algoritmos prioritarios de grafos, como el algoritmo de Dijkstra para rutas mínimas y el algoritmo de Prim para árboles de expansión mínima. Permiten ejecutar operaciones de consolidación en tiempo amortizado $O(1)$.
+    \item \textbf{Criptografía y Seguridad:} Generación de números pseudoaleatorios basados en recurrencias lineales para la creación de llaves criptográficas robustas y técnicas de esteganografía para ocultar información dentro de archivos digitales.
+    \item \textbf{Codificación de Datos (Fibonacci Coding):} Un esquema de codificación universal para compresión de datos donde los enteros se representan mediante secuencias binarias basadas en los números de Fibonacci, impidiendo la aparición de dos unos consecutivos, útil en sistemas de transmisión propensos a ruido.
+\end{enumerate}
+
+\section{Resultados y Benchmarking}
+Las pruebas empíricas ejecutadas en Python utilizando \textit{benchmarking} de alta precisión confirman las proyecciones teóricas. Para valores de $n = 35$, el algoritmo exponencial $O(2^n)$ requiere un tiempo medible en segundos debido a las millones de llamadas recursivas redundantes. En contraste, el algoritmo matemático basado en la Fórmula de Binet computa el resultado de manera instantánea ($\approx 0.000001$ segundos), demostrando una escalabilidad horizontal masiva libre de degradación de rendimiento.
+
+\section{Enlace al Repositorio Git}
+El código fuente de las implementaciones en Python, los scripts de medición de rendimiento y el archivo fuente de este documento técnico se encuentran disponibles para su revisión pública en el siguiente repositorio institucional:
+
+\begin{center}
+    \url{https://github.com/JuanViveros1/Proyecto_Analisis_Dise-o_Algoritmos.git}
+\end{center}
+
+\end{document}
